@@ -1,10 +1,12 @@
 * {
   margin: 0;
   padding: 0;
+  font-family: "Google Sans", sans-serif;
 }
 html {
   height: 100vh;
   display: flex;
+  flex-direction: column;
   align-items: center;
 }
 body {
@@ -12,6 +14,12 @@ body {
   background-size: cover;
   background-repeat: no-repeat;
   background-position: center;
+}
+h1 {
+  text-align: center;
+  margin-top: 1.5em;
+}
+main {
   display: flex;
   justify-content: center;
   height: 80vh;
@@ -20,12 +28,18 @@ body {
 .container {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr 1fr;
-  grid-template-rows: 1fr 1fr;
+  grid-template-rows: 5% 1fr 1fr;
   grid-template-areas:
+    "input input input input"
     "one one two two"
     "one one three  four";
   grid-gap: 5px;
   width: 80%;
+}
+#dataInput {
+  grid-area: input;
+    width: 10%;
+    align-self: flex-end;
 }
 .case {
   border-radius: 15px;
