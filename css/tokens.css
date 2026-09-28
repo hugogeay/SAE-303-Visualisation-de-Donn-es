@@ -1,0 +1,220 @@
+/* ==========================================================================
+   tokens.css : polices locales + variables de design (source : DESIGN.md)
+   Aucune règle de mise en page ici. Tout le reste vit dans css/main.css.
+   ========================================================================== */
+
+/* --- Polices IBM Plex (sous-ensemble latin : couvre é è à ç œ « » €) ------ */
+@font-face {
+  font-family: "IBM Plex Sans";
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url("../assets/fonts/ibm-plex-sans-latin-300-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../assets/fonts/ibm-plex-sans-latin-400-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../assets/fonts/ibm-plex-sans-latin-500-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../assets/fonts/ibm-plex-sans-latin-600-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "IBM Plex Serif";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../assets/fonts/ibm-plex-serif-latin-400-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "IBM Plex Serif";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../assets/fonts/ibm-plex-serif-latin-400-italic.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "IBM Plex Serif";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../assets/fonts/ibm-plex-serif-latin-600-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../assets/fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../assets/fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* --- Variables -------------------------------------------------------------- */
+:root {
+  color-scheme: light;
+
+  /* Papier (fond chaud, jamais #ffffff) */
+  --paper: #f3efe6;          /* fond de page */
+  --paper-2: #ebe5d8;        /* bandeau, encart, squelette de chargement */
+  --paper-3: #ded6c6;        /* surface appuyée, état survol */
+
+  /* Encre et gris : une seule famille chaude (teinte ~37°) */
+  --ink: #1d1b18;            /* texte principal, 15:1 sur papier */
+  --ink-muted: #4f4a42;      /* texte secondaire, 7.6:1 */
+  --ink-subtle: #6b645a;     /* légendes, méta, 5.1:1 (AA texte normal) */
+  --ink-faint: #8f877b;      /* décor, tampons, filets forts ; jamais pour du texte < 18 px */
+  --rule: #c9c0b0;           /* filet 1 px, bordures, grille des graphiques */
+  --rule-strong: var(--ink); /* filet de titre, double filet d'en-tête */
+
+  /* Accent unique : rouge tampon (h358 s62 l39) */
+  --accent: #a3262a;         /* liens, repères, « morts », 6.4:1 sur papier */
+  --accent-strong: #7d1c20;  /* survol / pressé, 8.9:1 */
+  --accent-deep: #4f1114;    /* dernier stop de l'échelle carte */
+  --accent-wash: #f1d8d6;    /* surlignage de chiffre, fond de tampon */
+  --on-accent: #f3efe6;      /* texte sur fond accent (= papier) */
+
+  /* Données (dérivées de la palette, voir DESIGN.md §2) */
+  --data-onboard: var(--accent);   /* morts à bord */
+  --data-ground: var(--ink);       /* morts au sol */
+  --data-crashes: var(--ink);      /* courbe crashs */
+  --data-deaths: var(--accent);    /* courbe morts */
+  --data-empty: var(--paper-2);    /* pays sans donnée */
+
+  /* Échelle séquentielle de la carte : papier vers accent profond (7 stops) */
+  --seq-0: #ece3d7;
+  --seq-1: #e6c9bf;
+  --seq-2: #d9a098;
+  --seq-3: #c46a64;
+  --seq-4: #a3262a;
+  --seq-5: #7d1c20;
+  --seq-6: #4f1114;
+
+  /* Grain papier (overlay fixe, pointer-events: none) */
+  --grain-opacity: 0.06;
+  --grain-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .11 0 0 0 0 .1 0 0 0 0 .09 0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+
+  /* Familles */
+  --font-sans: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  --font-serif: "IBM Plex Serif", Georgia, "Times New Roman", serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  /* Graisses */
+  --fw-light: 300;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+
+  /* Échelle typographique fluide (mobile 360 px vers bureau 1440 px) */
+  --fs-display-xl: clamp(2.5rem, 1.6rem + 4vw, 4.75rem);    /* 40 -> 76 px, Sans 300 */
+  --fs-display-lg: clamp(2.125rem, 1.5rem + 2.8vw, 3.75rem); /* 34 -> 60 px, Sans 300 */
+  --fs-display-md: clamp(1.75rem, 1.35rem + 1.8vw, 2.625rem);/* 28 -> 42 px, Sans 300 */
+  --fs-headline: clamp(1.5rem, 1.25rem + 1.1vw, 2rem);       /* 24 -> 32 px, Sans 500 */
+  --fs-title: clamp(1.25rem, 1.12rem + 0.55vw, 1.5rem);      /* 20 -> 24 px, Sans 500 */
+  --fs-lead: clamp(1.125rem, 1.05rem + 0.35vw, 1.3125rem);   /* 18 -> 21 px, Serif 400 */
+  --fs-body: clamp(1.0625rem, 1.02rem + 0.2vw, 1.1875rem);   /* 17 -> 19 px, Serif 400 */
+  --fs-small: 0.875rem;                                       /* 14 px, Sans 400/500 */
+  --fs-caption: 0.8125rem;                                    /* 13 px, Mono 400 */
+  --fs-micro: 0.6875rem;                                      /* 11 px, Mono 500 capitales */
+  --fs-stat: clamp(2.75rem, 1.8rem + 4.2vw, 5.5rem);         /* compteurs, Mono 400 */
+
+  --lh-display: 1.1;
+  --lh-heading: 1.25;
+  --lh-body: 1.6;
+  --lh-caption: 1.4;
+
+  --ls-display: -0.01em;
+  --ls-body: 0.01em;
+  --ls-mono-caps: 0.08em;   /* tampons, références de dossier */
+
+  --measure: 65ch;          /* mesure du corps en Serif */
+  --measure-narrow: 45ch;   /* notes en marge, légendes */
+
+  /* Espacements (grille de 4 px) */
+  --space-3xs: 0.25rem;  /* 4 */
+  --space-2xs: 0.5rem;   /* 8 */
+  --space-xs: 0.75rem;   /* 12 */
+  --space-sm: 1rem;      /* 16 */
+  --space-md: 1.5rem;    /* 24 */
+  --space-lg: 2rem;      /* 32 */
+  --space-xl: 3rem;      /* 48 */
+  --space-2xl: 4rem;     /* 64 */
+  --space-section: clamp(4.5rem, 3rem + 7vw, 9rem); /* 72 -> 144 px entre chapitres */
+  --gutter: clamp(1rem, 0.5rem + 2.5vw, 2.5rem);    /* marge latérale de page */
+  --page-max: 80rem;     /* 1280 px */
+
+  /* Rayons : un seul système 0 / 2 / 4 px */
+  --radius-0: 0;
+  --radius-1: 2px;       /* tampons, pastilles de légende */
+  --radius-2: 4px;       /* info-bulles, boutons (maximum autorisé) */
+
+  /* Filets */
+  --rule-w: 1px;
+  --rule-w-strong: 2px;
+
+  /* Ombres teintées encre (rares : info-bulle, feuille détachée) */
+  --shadow-sheet: 0 1px 0 rgb(29 27 24 / 0.06), 0 8px 24px -12px rgb(29 27 24 / 0.18);
+  --shadow-float: 0 2px 4px rgb(29 27 24 / 0.08), 0 16px 40px -16px rgb(29 27 24 / 0.28);
+
+  /* Anneau de focus */
+  --focus-ring: 0 0 0 2px var(--paper), 0 0 0 4px var(--accent);
+
+  /* Mouvement */
+  --dur-fast: 160ms;
+  --dur-base: 320ms;
+  --dur-slow: 640ms;
+  --dur-reveal: 900ms;     /* révélation de section */
+  --dur-count: 1600ms;     /* compteurs animés */
+  --dur-chart: 1400ms;     /* construction d'un graphique */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-stamp: cubic-bezier(0.34, 1.4, 0.64, 1); /* léger rebond du tampon */
+  --reveal-distance: 24px;
+
+  /* Plans (z-index en échelle) */
+  --z-base: 0;
+  --z-raised: 10;
+  --z-sticky: 100;
+  --z-plane: 200;          /* trajectoire d'avion */
+  --z-tooltip: 300;
+  --z-grain: 900;          /* overlay papier, au-dessus de tout, non cliquable */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur-base: 0ms;
+    --dur-slow: 0ms;
+    --dur-reveal: 0ms;
+    --dur-count: 0ms;
+    --dur-chart: 0ms;
+    --reveal-distance: 0px;
+  }
+}
