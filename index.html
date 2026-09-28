@@ -5,11 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>SAE 303 - Visualisation de Données</title>
     <link rel="stylesheet" href="css/base.css" />
-    <script src="js/script.js"></script>
+
+    <!-- Library -->
+    <script src="node_modules/papaparse/papaparse.js" defer></script>
     <script
       src="https://cdn.plot.ly/plotly-4.1.1.min.js"
       charset="utf-8"
+      defer
     ></script>
+    <!-- Script -->
+    <script src="js/script.js" defer></script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -26,7 +32,7 @@
           <option value="music">Musics tendances</option>
           <option value="movie">Movies tendances</option>
         </select>
-        <div class="case" id="div1">div1</div>
+        <div class="case" id="div1"></div>
         <div class="case" id="div2">div2</div>
         <div class="case" id="div3">div3</div>
         <div class="case" id="div4">div4</div>
