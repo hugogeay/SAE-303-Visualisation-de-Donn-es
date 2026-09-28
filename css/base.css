@@ -36,6 +36,9 @@ main {
   grid-gap: 5px;
   width: 80%;
 }
+.plot-container{
+  border-radius: 15px;
+}
 #dataInput {
   grid-area: input;
     width: 10%;
