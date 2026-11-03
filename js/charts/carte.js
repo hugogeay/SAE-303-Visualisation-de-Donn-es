@@ -67,9 +67,9 @@ export async function dessinerCarte(conteneur, donnees, theme, { depart = 1 } = 
       showocean: false,
       showlakes: false,
       showland: true,
-      landcolor: t.colors.empty, // pays sans aucun accident
+      landcolor: t.colors.paper, // pays sans aucun accident : papier cerné, distinct du premier palier
       showcountries: true,
-      countrycolor: t.colors.paper,
+      countrycolor: t.colors.rule,
       countrywidth: 0.5,
       projection: { type: 'natural earth' },
       lataxis: { range: [-57, 84] }, // coupe l'Antarctique

@@ -25,10 +25,12 @@ if (!avecObservateur) {
 } else {
   // Ce module s'exécute après Plotly (scripts différés). Si la page est déjà affichée depuis un
   // moment, on ne masque pas ce que le lecteur voit déjà : pas de clignotement du premier écran.
+  // (Lecture de tous les rectangles d'abord, écriture ensuite : un seul calcul de mise en page.)
   if (performance.now() > 700) {
-    document.querySelectorAll('[data-reveal]').forEach((el) => {
-      const r = el.getBoundingClientRect();
-      if (r.top < window.innerHeight && r.bottom > 0) el.classList.add('is-in');
+    const elements = [...document.querySelectorAll('[data-reveal]')];
+    const hauts = elements.map((el) => el.getBoundingClientRect().top);
+    elements.forEach((el, i) => {
+      if (hauts[i] < window.innerHeight) el.classList.add('is-in'); // à l'écran ou déjà dépassé
     });
   }
   racine.classList.add('js');
@@ -41,8 +43,10 @@ if (!avecObservateur) {
 // 1. Révélations en cascade
 // Pourquoi : le dossier se lit pièce par pièce ; faire apparaître paragraphes, notes et
 // figures au moment où on les atteint guide l'œil dans l'ordre de lecture, sans rien cacher
-// de ce qui est déjà à l'écran. Le décalage (90 ms) ne s'applique qu'aux éléments qui
-// entrent ensemble, pour que la cascade ne ralentisse jamais la lecture.
+// de ce qui est déjà à l'écran. Le décalage (90 ms) ne s'applique qu'aux éléments visibles
+// qui entrent ensemble, pour que la cascade ne ralentisse jamais la lecture.
+// La zone observée s'étend très loin au-dessus de l'écran : un élément franchi d'un saut
+// (touche Fin, Tab vers le pied de page, position restaurée) est quand même révélé.
 // ---------------------------------------------------------------------------
 function initialiserRevelations() {
   const elements = document.querySelectorAll('[data-reveal]');
@@ -54,17 +58,21 @@ function initialiserRevelations() {
 
   const observateur = new IntersectionObserver(
     (entrees) => {
+      let rang = 0;
       entrees
         .filter((e) => e.isIntersecting)
         .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)
-        .forEach((entree, rang) => {
+        .forEach((entree) => {
           const el = entree.target;
-          el.style.setProperty('--delay', `${Math.min(rang, 6) * 90}ms`);
+          const auDessus = entree.boundingClientRect.bottom <= 0;
+          // déjà dépassé : aucun délai ; visible : cascade entre éléments visibles seulement
+          const delai = auDessus ? 0 : Math.min(rang++, 6) * 90;
+          el.style.setProperty('--delay', `${delai}ms`);
           el.classList.add('is-in');
           observateur.unobserve(el);
         });
     },
-    { rootMargin: '0px 0px -6% 0px', threshold: 0.1 },
+    { rootMargin: '100000px 0px -6% 0px', threshold: 0.1 },
   );
 
   elements.forEach((el) => observateur.observe(el));
@@ -74,6 +82,8 @@ function initialiserRevelations() {
 // 2. Signal « figure:visible »
 // Pourquoi : un graphique qui se construit hors de l'écran est une animation perdue ;
 // on attend qu'un bon tiers de la zone de tracé soit visible pour lancer sa construction.
+// Une figure déjà dépassée (saut de défilement) est signalée quand même : js/main.js la
+// dessine alors directement dans son état final.
 // ---------------------------------------------------------------------------
 function initialiserFigures() {
   const observateur = new IntersectionObserver(
@@ -84,18 +94,19 @@ function initialiserFigures() {
         signalerFigure(entree.target);
       });
     },
-    { threshold: [0.35, 0.6] },
+    { rootMargin: '100000px 0px 0px 0px', threshold: [0.35, 0.6] },
   );
   plots.forEach((plot) => observateur.observe(plot));
 }
 
 // ---------------------------------------------------------------------------
 // 3. Trajectoire d'avion
-// Pourquoi : la route en pointillés dans la marge droite donne la position dans le dossier
-// (où l'on en est, ce qui reste à lire), comme un plan de vol ; les repères losanges
-// s'allument à chaque pièce atteinte.
-// - Tracé et avion : animation CSS pilotée par le défilement (animation-timeline: scroll())
-//   quand elle existe ; sinon on règle --p (0 à 1) section par section, avec transition.
+// Pourquoi : la route en pointillés (marge droite en bureau, barre en haut sur mobile)
+// donne la position dans le dossier (où l'on en est, ce qui reste à lire), comme un plan
+// de vol ; les repères losanges s'allument à chaque pièce atteinte.
+// - Route et avion : animation CSS en transform pilotée par le défilement
+//   (animation-timeline: scroll()) quand elle existe ; sinon on règle --p (0 à 1)
+//   section par section, avec transition.
 // - Repères : placés à la position de chaque section dans la page, allumés par observation.
 // ---------------------------------------------------------------------------
 function initialiserTrajectoire() {

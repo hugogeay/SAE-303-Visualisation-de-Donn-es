@@ -25,8 +25,10 @@ export async function dessinerMorts(conteneur, donnees, theme, { depart = 1 } = 
 
   const [aBord0, auSol0] = valeurs(depart);
   // filet couleur papier entre les segments : l'accent et l'encre sont proches en luminance
-  // (0,5 px si les barres sont fines, sur petit écran)
-  const filet = { color: t.colors.paper, width: conteneur.clientWidth >= 720 ? 1 : 0.5 };
+  // (0,5 px si les barres sont fines, sur petit écran ; recalculé au redimensionnement)
+  const largeurFilet = () => (conteneur.clientWidth >= 720 ? 1 : 0.5);
+  let filetActuel = largeurFilet();
+  const filet = { color: t.colors.paper, width: filetActuel };
 
   const traces = [
     {
@@ -59,6 +61,8 @@ export async function dessinerMorts(conteneur, donnees, theme, { depart = 1 } = 
     xaxis: {
       ...t.layoutBase.xaxis,
       range: [annees[0] - 1.5, annees[n - 1] + 1.5],
+      tick0: 1900,
+      dtick: 20, // une graduation tous les 20 ans : lisible aussi sur mobile
       title: { ...t.axis.title, text: 'Année' },
     },
     yaxis: {
@@ -74,6 +78,13 @@ export async function dessinerMorts(conteneur, donnees, theme, { depart = 1 } = 
   let derniere = depart;
   return {
     duree: 2000,
+    // appelé par main.js après un redimensionnement
+    redimensionner() {
+      const l = largeurFilet();
+      if (l === filetActuel) return;
+      filetActuel = l;
+      Plotly.restyle(conteneur, { 'marker.line.width': l });
+    },
     appliquer(p) {
       if (p === derniere) return;
       derniere = p;

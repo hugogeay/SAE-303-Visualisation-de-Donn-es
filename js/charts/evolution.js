@@ -66,6 +66,8 @@ export async function dessinerEvolution(conteneur, donnees, theme, { depart = 1 
     xaxis: {
       ...t.layoutBase.xaxis,
       range: [annees[0] - 2, annees[n - 1] + 2],
+      tick0: 1900,
+      dtick: 20, // une graduation tous les 20 ans : lisible aussi sur mobile
       title: { ...t.axis.title, text: 'Année' },
     },
     yaxis: {

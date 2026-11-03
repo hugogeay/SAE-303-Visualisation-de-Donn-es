@@ -9,6 +9,17 @@ import { dessinerMorts } from './charts/morts.js';
 
 const mouvementReduit = window.matchMedia('(prefers-reduced-motion: reduce)');
 
+// Durées (ms) lues dans le thème (0 en mouvement réduit), avec valeurs de secours
+function durees() {
+  const d = getTheme().durations || {};
+  return { count: d.count ?? 1200, chart: d.chart ?? 2000 };
+}
+
+// Élément entièrement au-dessus de l'écran : déjà dépassé, on pose l'état final sans animation
+const auDessusEcran = (el) => el.getBoundingClientRect().bottom <= 0;
+// Tout ce qui est au-dessus de l'écran compte comme atteint (saut par Fin, Tab, ancre, restauration)
+const MARGE_DEPASSE = '100000px 0px 0px 0px';
+
 // Graphiques du contrat HTML (docs/architecture.md), aria-label repris de docs/recit.md
 const GRAPHIQUES = [
   {
@@ -21,13 +32,13 @@ const GRAPHIQUES = [
     id: 'plot-evolution',
     dessiner: dessinerEvolution,
     label:
-      "Courbes des accidents et des morts par an, de 1908 à 2008. Les accidents augmentent jusqu'au record de 104 en 1972, puis diminuent jusqu'à 62 en 2008 ; les morts culminent en 2001 (4 289) à cause des attentats du 11 septembre.",
+      "Courbes des accidents et des morts par an, de 1908 à 2008. Les accidents augmentent jusqu’au record de 104 en 1972, puis diminuent jusqu’à 62 en 2008 ; les morts culminent en 2001 (4 289) à cause des attentats du 11 septembre.",
   },
   {
     id: 'plot-morts',
     dessiner: dessinerMorts,
     label:
-      "Barres empilées des morts par an, de 1908 à 2008. Les morts à bord forment l'essentiel de chaque barre et culminent en 1972 (2 937) ; la part au sol n'est nettement visible qu'en 2001, avec 2 891 morts au sol.",
+      "Barres empilées des morts par an, de 1908 à 2008. Les morts à bord forment l’essentiel de chaque barre et culminent en 1972 (2 937) ; la part au sol n’est nettement visible qu’en 2001, avec 2 891 morts au sol.",
   },
 ];
 
@@ -36,15 +47,17 @@ const MESSAGES = {
   donnees: {
     titre: 'Données indisponibles',
     texte: [
-      "Le fichier CSV n'a pas pu être lu. Ouvrez la page depuis un serveur local, par exemple avec ",
+      "Le fichier CSV n’a pas pu être lu. Ouvrez la page depuis un serveur local, par exemple avec ",
       { code: 'python3 -m http.server' },
       ' à la racine du projet, puis rechargez. Un double-clic sur index.html ne suffit pas.',
     ],
   },
   plotly: {
-    texte: ["Le module de graphiques n'a pas pu être chargé. Vérifiez la connexion internet, puis rechargez la page."],
+    texte: ["Le module de graphiques n’a pas pu être chargé. Vérifiez la connexion internet, puis rechargez la page."],
   },
-  vide: { texte: ['Aucune donnée à afficher pour ce graphique.'] },
+  vide: {
+    texte: ['Aucune donnée à afficher pour ce graphique. Vérifiez que le fichier CSV du dossier data est complet, puis rechargez la page.'],
+  },
 };
 
 // ---------- États et accessibilité des conteneurs ----------
@@ -71,6 +84,7 @@ function afficherErreur(el, message) {
   el.replaceChildren();
   const bloc = document.createElement('div');
   bloc.className = 'fig__error';
+  bloc.setAttribute('role', 'alert');
   if (message.titre) {
     const titre = document.createElement('p');
     titre.className = 'fig__error-title';
@@ -84,6 +98,7 @@ function afficherErreur(el, message) {
     else {
       const code = document.createElement('code');
       code.textContent = morceau.code;
+      code.setAttribute('translate', 'no');
       texte.append(code);
     }
   });
@@ -122,7 +137,7 @@ const observateurSecours =
             setTimeout(() => marquerVisible(id), 400);
           });
         },
-        { threshold: 0.3 },
+        { rootMargin: MARGE_DEPASSE, threshold: 0.3 },
       )
     : null;
 
@@ -146,6 +161,10 @@ function lancerAnimation(controleur) {
     if (p < 1) raf = requestAnimationFrame(pas);
     else animationsEnCours.delete(arreter);
   };
+  if (!(controleur.duree > 0) || document.visibilityState === 'hidden') {
+    controleur.appliquer(1);
+    return;
+  }
   animationsEnCours.add(arreter);
   raf = requestAnimationFrame(pas);
 }
@@ -160,6 +179,7 @@ mouvementReduit.addEventListener('change', (e) => {
 // Le conteneur tire sa taille du CSS : on redimensionne Plotly quand il change (débouncé).
 // Rattrape aussi un graphique dessiné alors que le conteneur mesurait 0 (onglet en arrière-plan).
 const tailles = new WeakMap();
+const redimensionnes = new WeakMap(); // conteneur -> réglage propre au graphique après redimensionnement
 const minuteurs = new WeakMap();
 const observateurTaille =
   'ResizeObserver' in window
@@ -174,7 +194,9 @@ const observateurTaille =
           minuteurs.set(
             target,
             setTimeout(() => {
-              if (target._fullLayout && target.dataset.state === 'ready') Plotly.Plots.resize(target);
+              if (target._fullLayout && target.dataset.state === 'ready') {
+                Plotly.Plots.resize(target).then(() => redimensionnes.get(target)?.());
+              }
             }, 120),
           );
         });
@@ -188,6 +210,7 @@ async function dessinerGraphique(g, el, donnees, theme) {
   let controleur;
   try {
     controleur = await g.dessiner(el, donnees, theme, { depart: animer ? 0 : 1 });
+    if (theme.durations && typeof theme.durations.chart === 'number') controleur.duree = theme.durations.chart;
   } catch (err) {
     console.error(`Graphique ${g.id} :`, err);
     afficherErreur(el, MESSAGES.plotly);
@@ -197,13 +220,15 @@ async function dessinerGraphique(g, el, donnees, theme) {
   el.removeAttribute('aria-busy');
   // le résumé est porté par l'aria-label du conteneur : le SVG interne est masqué aux lecteurs d'écran
   el.querySelectorAll('.plot-container').forEach((n) => n.setAttribute('aria-hidden', 'true'));
+  if (controleur.redimensionner) redimensionnes.set(el, controleur.redimensionner);
   if (observateurTaille) observateurTaille.observe(el);
   // taille réelle du conteneur (au cas où il mesurait 0 au moment du dessin)
   if (el.clientWidth > 1 && el.clientHeight > 1) Plotly.Plots.resize(el);
 
   if (!animer) return;
   const jouer = () => {
-    if (mouvementReduit.matches) controleur.appliquer(1);
+    // figure déjà dépassée (défilement rapide) ou mouvement réduit : état final directement
+    if (mouvementReduit.matches || auDessusEcran(el)) controleur.appliquer(1);
     else lancerAnimation(controleur);
   };
   if (figuresVues.has(g.id)) jouer();
@@ -218,19 +243,23 @@ async function dessinerGraphique(g, el, donnees, theme) {
 const formatNombre = new Intl.NumberFormat('fr-FR');
 const formatAnnee = new Intl.NumberFormat('fr-FR', { useGrouping: false });
 const CLES_ANNEES = new Set(['premiereAnnee', 'derniereAnnee', 'picAnnee']);
-const DUREE_COMPTEUR = 1200;
 const easeOutQuart = (t) => 1 - Math.pow(1 - t, 4);
 
-// Texte réservé aux lecteurs d'écran (styles en ligne : ne dépend pas de css/main.css)
+// Texte réservé aux lecteurs d'écran (classe .sr-only de css/main.css)
 function texteLecteur(texte) {
   const s = document.createElement('span');
+  s.className = 'sr-only';
   s.textContent = texte;
-  s.style.cssText =
-    'position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0;';
   return s;
 }
 
 function animerCompteur(el, valeur, texteFinal) {
+  const duree = durees().count;
+  // onglet masqué : requestAnimationFrame est gelé, on pose la valeur finale
+  if (!(duree > 0) || document.visibilityState === 'hidden') {
+    el.textContent = texteFinal;
+    return;
+  }
   // visible : chiffres qui défilent, masqués aux lecteurs d'écran ; lu : la valeur finale seulement
   const visible = document.createElement('span');
   visible.setAttribute('aria-hidden', 'true');
@@ -241,7 +270,7 @@ function animerCompteur(el, valeur, texteFinal) {
   let debut = null;
   const pas = (maintenant) => {
     if (debut === null) debut = maintenant;
-    const p = Math.min((maintenant - debut) / DUREE_COMPTEUR, 1);
+    const p = Math.min((maintenant - debut) / duree, 1);
     visible.textContent = formatNombre.format(Math.round(valeur * easeOutQuart(p)));
     if (p < 1) requestAnimationFrame(pas);
     else el.textContent = texteFinal; // DOM final propre : un seul nœud texte
@@ -257,8 +286,10 @@ function remplirCompteurs(compteurs) {
     if (typeof valeur !== 'number') return;
     const annee = CLES_ANNEES.has(cle);
     const texte = (annee ? formatAnnee : formatNombre).format(valeur);
-    // les années ne sont pas animées (compter de 0 à 1972 n'a pas de sens)
-    if (annee || mouvementReduit.matches || !('IntersectionObserver' in window)) {
+    // seuls les chiffres du hero (.stat__value) sont animés : ni les années (compter de 0 à 1972
+    // n'a pas de sens), ni les nombres cités dans une phrase (on lirait « 0 » au milieu du texte)
+    const animable = el.classList.contains('stat__value') && !annee;
+    if (!animable || mouvementReduit.matches || !('IntersectionObserver' in window)) {
       el.textContent = texte;
       return;
     }
@@ -278,12 +309,13 @@ function remplirCompteurs(compteurs) {
         observateur.unobserve(entree.target);
         const { valeur, texte } = aAnimer.get(entree.target);
         aAnimer.delete(entree.target);
-        if (mouvementReduit.matches) entree.target.textContent = texte;
+        // déjà dépassé (saut vers le bas) : valeur finale sans animation
+        if (mouvementReduit.matches || entree.boundingClientRect.bottom <= 0) entree.target.textContent = texte;
         else animerCompteur(entree.target, valeur, texte);
         if (aAnimer.size === 0) observateur.disconnect(); // tous lancés : nettoyage
       });
     },
-    { threshold: 0.6 },
+    { rootMargin: MARGE_DEPASSE, threshold: 0.6 },
   );
   aAnimer.forEach((_, el) => observateur.observe(el));
 }

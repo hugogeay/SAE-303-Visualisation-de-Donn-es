@@ -1,4 +1,5 @@
 // theme.js : thème Plotly partagé, lu depuis les variables CSS de css/tokens.css.
+// Renvoie { colors, fonts, sequentialScale, axis, annotation, layoutBase, config, durations }.
 // Usage :
 //   import { getTheme } from './theme.js';
 //   const t = getTheme();
@@ -42,7 +43,7 @@ export function getTheme() {
 
   // Échelle séquentielle de la carte : 7 stops équidistants, papier vers accent profond.
   // Format Plotly colorscale : [[0, c0], [1/6, c1], ..., [1, c6]].
-  const seqDefaults = ['#ece3d7', '#e6c9bf', '#d9a098', '#c46a64', '#a3262a', '#7d1c20', '#4f1114'];
+  const seqDefaults = ['#e6cbbe', '#d9a098', '#c9776f', '#b64c4a', '#a3262a', '#7d1c20', '#4f1114'];
   const seqColors = seqDefaults.map((d, i) => v(`--seq-${i}`, d));
   const sequentialScale = seqColors.map((c, i) => [i / (seqColors.length - 1), c]);
 
@@ -114,5 +115,22 @@ export function getTheme() {
     scrollZoom: false,
   };
 
-  return { colors, fonts, sequentialScale, axis, annotation, layoutBase, config };
+  // Durées d'animation en millisecondes (nombres), lues sur --dur-count, --dur-chart, --dur-reveal.
+  // Toutes à 0 sous prefers-reduced-motion : afficher alors directement l'état final.
+  const reduced = typeof window !== 'undefined' && window.matchMedia
+    && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const ms = (name, fallback) => {
+    if (reduced) return 0;
+    const raw = v(name, '');
+    const n = parseFloat(raw);
+    if (Number.isNaN(n)) return fallback;
+    return /ms$/.test(raw) ? n : (/s$/.test(raw) ? n * 1000 : n);
+  };
+  const durations = {
+    count: ms('--dur-count', 1400),   // compteurs animés
+    chart: ms('--dur-chart', 2000),   // construction d'un graphique
+    reveal: ms('--dur-reveal', 900),  // révélation d'une section
+  };
+
+  return { colors, fonts, sequentialScale, axis, annotation, layoutBase, config, durations };
 }

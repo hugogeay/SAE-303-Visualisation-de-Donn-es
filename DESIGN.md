@@ -23,10 +23,10 @@ colors:
   data-crashes: "#1d1b18"
   data-deaths: "#a3262a"
   data-empty: "#ebe5d8"
-  seq-0: "#ece3d7"
-  seq-1: "#e6c9bf"
-  seq-2: "#d9a098"
-  seq-3: "#c46a64"
+  seq-0: "#e6cbbe"
+  seq-1: "#d9a098"
+  seq-2: "#c9776f"
+  seq-3: "#b64c4a"
   seq-4: "#a3262a"
   seq-5: "#7d1c20"
   seq-6: "#4f1114"
@@ -35,7 +35,7 @@ typography:
   display-xl:
     fontFamily: IBM Plex Sans
     fontSize: clamp(40px, 76px)
-    fontWeight: 300
+    fontWeight: 700
     lineHeight: 1.1
     letterSpacing: -0.01em
   display-lg:
@@ -135,7 +135,7 @@ components:
     typography: "{typography.body}"
   dossier-header:
     backgroundColor: "{colors.paper}"
-    textColor: "{colors.ink}"
+    textColor: "{colors.accent-strong}"
     typography: "{typography.display-xl}"
     rounded: "{rounded.none}"
     padding: 48px 0
@@ -201,6 +201,15 @@ components:
     typography: "{typography.caption}"
     rounded: "{rounded.none}"
     padding: 16px
+  archive-photo:
+    backgroundColor: "{colors.paper}"
+    rounded: "{rounded.none}"
+    padding: 6px
+  archive-caption:
+    textColor: "{colors.ink-subtle}"
+    typography: "{typography.caption}"
+  plan-watermark:
+    textColor: "{colors.ink}"
   footer:
     backgroundColor: "{colors.paper-2}"
     textColor: "{colors.ink-muted}"
@@ -226,8 +235,8 @@ Ce qui change par rapport à IBM :
 - Un **grain de papier** très discret sur toute la page.
 
 **Caractéristiques clés**
-- Un seul accent, réservé à ce qui compte : les morts dans les données, les numéros de section, les repères d'annotation, les liens.
-- Chaque chapitre est un « article » du dossier : numéro en Mono (`§ 02`), titre léger, texte en Serif, figure, légende en Mono.
+- Un seul accent, réservé à ce qui compte : les morts dans les données, les numéros de section, les repères d'annotation, les liens. Seule exception : le titre de couverture (h1) en `--accent-strong`.
+- Chaque chapitre est une « pièce » du dossier : numéro en Mono (`§ 02`), titre léger, texte en Serif, figure, légende en Mono. Le concept dossier reste une ambiance, pas un déguisement : peu de tampons, peu de capitales.
 - Les chiffres sont toujours en Mono avec `tabular-nums` : on les compare comme dans un tableau d'enquête.
 - Aucune ombre décorative, aucun dégradé, aucun verre dépoli. La profondeur vient du papier et des filets.
 
@@ -276,17 +285,17 @@ Pas de couleurs sémantiques supplémentaires : l'erreur utilise l'accent (`--ac
 Logique : **l'accent désigne toujours les victimes**, l'encre désigne les événements et le contexte. Accent contre encre : contraste 2,35:1 entre elles. Les deux se distinguent nettement par la teinte (rouge contre quasi-noir), mais l'écart de luminance est faible pour un daltonien protanope : dans les barres empilées, séparer les deux segments par un filet papier (`marker.line.color: t.colors.paper`, `marker.line.width: 1`) et toujours afficher la légende.
 
 ### Échelle séquentielle de la carte (7 stops, papier vers accent profond)
-| Stop | Variable | Hex | Position Plotly |
-|---|---|---|---|
-| 0 | `--seq-0` | `#ece3d7` | 0 |
-| 1 | `--seq-1` | `#e6c9bf` | 0,167 |
-| 2 | `--seq-2` | `#d9a098` | 0,333 |
-| 3 | `--seq-3` | `#c46a64` | 0,5 |
-| 4 | `--seq-4` | `#a3262a` | 0,667 |
-| 5 | `--seq-5` | `#7d1c20` | 0,833 |
-| 6 | `--seq-6` | `#4f1114` | 1 |
+| Stop | Variable | Hex | Position Plotly | Ratio sur papier |
+|---|---|---|---|---|
+| 0 | `--seq-0` | `#e6cbbe` | 0 | 1,34:1 |
+| 1 | `--seq-1` | `#d9a098` | 0,167 | 1,94:1 |
+| 2 | `--seq-2` | `#c9776f` | 0,333 | 2,88:1 |
+| 3 | `--seq-3` | `#b64c4a` | 0,5 | 4,44:1 |
+| 4 | `--seq-4` | `#a3262a` | 0,667 | 6,38:1 |
+| 5 | `--seq-5` | `#7d1c20` | 0,833 | 8,89:1 |
+| 6 | `--seq-6` | `#4f1114` | 1 | 12,86:1 |
 
-Luminance strictement décroissante. Le stop 0 est un cran plus foncé que le papier pour qu'un pays à 1 crash reste distinct du fond. Appliquée à `log10(crashs)` (graduations 1 / 10 / 100 / 1000).
+Luminance strictement décroissante. Le stop 0 (`#e6cbbe`, 1,34:1 sur le papier, nettement rosé à côté de `--paper-2` beige) garantit qu'un pays à 1 accident ne se confond ni avec le fond ni avec un pays sans donnée. Appliquée à `log10(crashs)` (graduations 1 / 10 / 100 / 1000).
 
 ## 3. Typography Rules
 
@@ -294,7 +303,7 @@ Trois familles IBM Plex, fichiers locaux (`assets/fonts/`, sous-ensemble latin q
 
 | Famille | Graisses chargées | Usage |
 |---|---|---|
-| IBM Plex Sans | 300, 400, 500, 600 | Titres (300 en display), intertitres (500), libellés et boutons (600), petits textes d'interface (400). |
+| IBM Plex Sans | 300, 400, 500, 600, 700 | Titre de couverture h1 (700), titres de section (300), intertitres (500), libellés et boutons (600), petits textes d'interface (400). |
 | IBM Plex Serif | 400, 400 italique, 600 | Tout le texte d'analyse. Italique pour les citations et titres d'ouvrages, 600 pour un mot clé. |
 | IBM Plex Mono | 400, 500 | Chiffres, compteurs, légendes de figures, notes en marge, tampons, références de dossier, graduations d'axes. |
 
@@ -303,7 +312,7 @@ Pas d'Inter, pas de Google Sans, pas de police système en premier choix.
 ### Échelle (variables `--fs-*`, fluide avec `clamp`)
 | Token | Variable | Taille | Famille / graisse | Usage |
 |---|---|---|---|---|
-| display-xl | `--fs-display-xl` | 40 à 76 px | Sans 300 | Titre du dossier (une fois). |
+| display-xl | `--fs-display-xl` | 40 à 76 px | Sans 700 (`--fw-bold`), `--accent-strong` | Titre de couverture h1 « Un siècle d'accidents aériens » (une seule fois). |
 | display-lg | `--fs-display-lg` | 34 à 60 px | Sans 300 | Titre de chapitre fort, conclusion. |
 | display-md | `--fs-display-md` | 28 à 42 px | Sans 300 | Titre de chaque section graphique. |
 | headline | `--fs-headline` | 24 à 32 px | Sans 500 | Intertitre. |
@@ -316,11 +325,11 @@ Pas d'Inter, pas de Google Sans, pas de police système en premier choix.
 | stat | `--fs-stat` | 44 à 88 px | Mono 400 | Compteurs animés. |
 
 ### Règles
-- **Display en poids 300**, jamais en gras. La gravité vient de la taille et du blanc, pas de la graisse.
+- **Display en poids 300** pour tous les titres de section (display-lg, display-md) : la gravité vient de la taille et du blanc. **Exception unique** : le h1 de couverture, en Plex Sans 700 couleur `--accent-strong`, comme le titre imprimé en rouge sur la chemise d'un dossier. Choix de l'utilisateur, à conserver. Aucun autre titre en gras.
 - **Corps en Serif** limité à `max-width: var(--measure)` (65 caractères), interligne `--lh-body` (1,6), `text-wrap: pretty`.
 - Titres : `text-wrap: balance`, interligne `--lh-display` (1,1).
 - **Tous les chiffres** (compteurs, légendes, axes, tableaux) : `font-family: var(--font-mono); font-variant-numeric: tabular-nums;`. Séparateur de milliers : espace fine insécable via `Intl.NumberFormat('fr-FR')`.
-- Mentions en capitales uniquement en Mono 11 px avec `letter-spacing: var(--ls-mono-caps)`. Jamais de capitales en Sans ou Serif.
+- Mentions en capitales uniquement en Mono 11 px avec `letter-spacing: var(--ls-mono-caps)`. Jamais de capitales en Sans ou Serif. **Au plus un libellé Mono en capitales par bloc** (le numéro `§ 0n` compte pour un) : le reste des méta en Mono casse normale.
 - Typographie française : guillemets « », espace insécable avant `: ; ? !` et dans « 11 septembre 2001 », apostrophe typographique ’ acceptée.
 - **Zéro tiret cadratin ou demi-cadratin** dans les textes. Pour un intervalle : « 1908 à 2008 » ou « 1908-2008 » (trait d'union simple).
 
@@ -328,7 +337,7 @@ Pas d'Inter, pas de Google Sans, pas de police système en premier choix.
 
 ### En-tête de dossier (`dossier-header`)
 - Ligne du haut en Mono stamp : `DOSSIER N° SAE-303 / 1908-2009` à gauche, `CLASSEMENT : PUBLIC` à droite, séparés par un filet 1 px `--rule` pleine largeur.
-- Titre `display-xl` Sans 300, chapeau `lead` Serif, puis un **double filet** (2 px `--ink` + 1 px `--ink` espacés de 3 px) qui ferme l'en-tête comme sur une couverture de rapport.
+- Titre `display-xl` Sans 700 couleur `--accent-strong` (seul titre en gras du site), chapeau `lead` Serif, puis un **double filet** (2 px `--ink` + 1 px `--ink` espacés de 3 px) qui ferme l'en-tête comme sur une couverture de rapport.
 - Un tampon (voir plus bas) légèrement tourné (`rotate(-4deg)`) dans l'angle, par exemple `RAPPORT FINAL`.
 
 ### Numérotation de sections (`section-number`)
@@ -351,7 +360,7 @@ Pas d'Inter, pas de Google Sans, pas de police système en premier choix.
 - Légère rotation (-6° à 4°) et `mix-blend-mode: multiply` pour l'effet encre sur papier.
 - Exemples de libellés : `RAPPORT FINAL`, `PIÈCE N° 1`, `DONNÉES VÉRIFIÉES`, `ANNEXE`.
 - Animation d'apparition : `scale(1.15) -> scale(1)` + `opacity 0 -> 0.85`, `--dur-base`, `--ease-stamp`.
-- Maximum un tampon visible par écran.
+- **Un seul tampon visible par écran**, et pas un tampon par section : trois ou quatre sur toute la page au maximum.
 
 ### Bloc chiffre (`stat-block`)
 - Nombre en `--fs-stat` Mono 400 `tabular-nums`, libellé dessous en `caption` `--ink-muted`, filet 1 px `--rule` au-dessus.
@@ -380,6 +389,28 @@ Pas d'Inter, pas de Google Sans, pas de police système en premier choix.
 - Taille alignée sur le texte (`1em` à `1.25em`), couleur héritée. Utiles : `ph-airplane-tilt`, `ph-airplane-takeoff`, `ph-warning`, `ph-file-text`, `ph-map-trifold`, `ph-chart-line`, `ph-chart-bar`, `ph-seal-warning`, `ph-stamp`, `ph-info`, `ph-arrow-down`.
 - Jamais d'icône SVG dessinée à la main.
 
+### Imagerie d'archive (`archive-photo`, `plan-watermark`)
+Deux fichiers du domaine public, dans `assets/img/` :
+
+| Fichier | Contenu | Source et licence | Rôle |
+|---|---|---|---|
+| `boeing-367-80-en-vol.jpg` | Prototype du 707 (367-80) en vol, 1140x760, couleurs d'origine jaune et brun | Photo Joe Parke / Boeing, CC BY 2.0, domaine public aux États-Unis | Pièce d'archive photographique. |
+| `boeing-707-3-vues.svg` | Plan 3 vues du Boeing 707 | Wikimedia Commons, domaine public, auteur Farmer Jan | Planche technique en filigrane. |
+
+**Photo en pièce d'archive**
+- Jamais en couleurs d'origine : `filter: var(--photo-filter)` (niveaux de gris + léger virage sépia vers le papier) et `mix-blend-mode: var(--photo-blend)` pour qu'elle prenne la teinte du papier.
+- Le grain papier global passe par-dessus (aucun traitement supplémentaire).
+- Cadre fin : `border: var(--photo-frame)` avec une marge papier `padding: var(--photo-frame-padding)`, rayon 0, pas d'ombre (ou `--shadow-sheet` si elle est posée comme une feuille agrafée, un seul cas sur la page).
+- Légende Mono 13 px `--ink-subtle` : `PIÈCE A / Boeing 367-80, prototype du 707, en vol` puis, sur une seconde ligne en casse normale, le crédit `Photo Joe Parke / Boeing, CC BY 2.0`. Le crédit est obligatoire.
+- `alt` descriptif et sobre, sans tiret long.
+
+**Plan 3 vues en filigrane**
+- Planche technique d'arrière-plan : `opacity: var(--plan-opacity)` (10 %), `filter: var(--plan-filter)` (niveaux de gris : le trait reste noir, le petit repère rouge du fichier est neutralisé). Jamais recoloré en accent.
+- Décoratif : `alt=""` et `aria-hidden="true"`, `pointer-events: none`, derrière le texte (`z-index: var(--z-base)`), jamais sous un graphique ni sous un paragraphe au point de gêner la lecture.
+- Un seul emploi sur la page (en-tête ou annexe méthode). Crédit en pied de page : `Plan 3 vues du Boeing 707 : Farmer Jan, Wikimedia Commons, domaine public`.
+
+**Interdits** : aucune image de catastrophe, d'épave ou de victime ; pas d'autre image que ces deux fichiers sans validation.
+
 ### Pied de page (`footer`)
 - Fond `--paper-2`, Mono 13 px `--ink-muted`, filet double en haut. Contient sources, méthode, auteurs, mention `FIN DU DOSSIER`.
 
@@ -388,6 +419,7 @@ Pas d'Inter, pas de Google Sans, pas de police système en premier choix.
 - **Grille de base 4 px** (`--space-*`). Marge latérale `--gutter` (16 à 40 px), largeur max `--page-max` (1280 px).
 - **Structure d'une section** (bureau) : grille 12 colonnes. Numéro de section sur toute la largeur, texte en colonnes 1 à 7 (mesure 65ch), notes en marge en colonnes 9 à 12, figure en pleine largeur (colonnes 1 à 12) sous le texte ou en `position: sticky` à côté du texte pour le scrollytelling.
 - **Asymétrie assumée** (DESIGN_VARIANCE 7) : alterner figure à droite / figure pleine largeur / figure à gauche d'une section à l'autre ; ne pas centrer tous les blocs.
+- **Alternance des pièces obligatoire** : deux pièces successives ou la pièce 03 et la pièce 01 ne partagent jamais la même mise en page. Exemple : 01 figure collante à droite du texte, 02 figure pleine largeur sous le texte, 03 figure à gauche avec notes en marge à droite (ou chiffres clés en colonne).
 - **Densité modérée** (VISUAL_DENSITY 4) : espacement entre chapitres `--space-section` (72 à 144 px), blanc généreux autour des chiffres.
 - Hauteur d'écran : `min-height: 100dvh`, jamais `100vh`.
 - **Filets plutôt que boîtes** : les regroupements se font avec des filets 1 px `--rule` et des changements de surface `--paper` / `--paper-2`, jamais avec des cartes à ombre.
@@ -415,9 +447,11 @@ Les ombres sont **teintées encre** (`rgb(29 27 24 / …)`), jamais noires pures
 
 ### À faire
 - Fond `--paper`, texte `--ink`, toujours via variables.
-- Réserver `--accent` aux morts, aux numéros de section, aux tampons, aux liens et à l'annotation 2001.
+- Réserver `--accent` aux morts, aux numéros de section, aux tampons, aux liens et à l'annotation 2001 ; `--accent-strong` au h1 de couverture.
 - Chiffres en Mono `tabular-nums`, formatés `fr-FR`.
-- Titres en Sans 300, texte d'analyse en Serif limité à 65ch.
+- Titres de section en Sans 300, h1 de couverture en Sans 700, texte d'analyse en Serif limité à 65ch.
+- Un tampon par écran au plus, un libellé Mono en capitales par bloc au plus.
+- Photo d'archive toujours désaturée et créditée.
 - Angles 0 px partout ; 2 px pour les tampons ; 4 px maximum (info-bulle).
 - Filets fins pour structurer, numérotation `§ 01` pour guider.
 - Animer uniquement `transform` et `opacity`, avec `--dur-*` et `--ease-*`. Tout couper sous `prefers-reduced-motion` (déjà fait dans `tokens.css`).
@@ -428,7 +462,9 @@ Les ombres sont **teintées encre** (`rgb(29 27 24 / …)`), jamais noires pures
 - Pas de seconde couleur d'accent, pas de bleu, pas de vert « succès ».
 - Pas de dégradé, de glassmorphisme, de `backdrop-filter`, d'ombre portée décorative.
 - Pas de rayon supérieur à 4 px, pas de pilule.
-- Pas de titre en gras, pas de capitales en Sans ou Serif.
+- Pas d'autre titre en gras que le h1 de couverture, pas de capitales en Sans ou Serif.
+- Pas d'accumulation d'effets « dossier » : pas de tampon par section, pas de rangée de libellés en capitales.
+- Pas de photo en couleurs d'origine, pas de plan 3 vues en accent.
 - Pas d'Inter, pas de Google Sans, pas de police chargée depuis un CDN.
 - Pas de tiret cadratin ni demi-cadratin, dans aucun texte visible, `alt` ou `aria-label`.
 - Pas de clichés : « Plongez », « Découvrez », « Élever », points d'exclamation, emojis.
@@ -454,12 +490,14 @@ Les ombres sont **teintées encre** (`rgb(29 27 24 / …)`), jamais noires pures
 
 ### Pour l'agent mise-en-page (`index.html`, `css/main.css`, `js/motion.js`)
 1. Charger dans `<head>`, dans cet ordre : `css/tokens.css`, `assets/vendor/phosphor/phosphor.css`, `css/main.css`. Favicon : `<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">`. Supprimer le lien Google Fonts.
-2. Précharger les deux polices critiques : `<link rel="preload" href="assets/fonts/ibm-plex-sans-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>` et idem pour `ibm-plex-serif-latin-400-normal.woff2`.
-3. `body { background: var(--paper); color: var(--ink); font: var(--fw-regular) var(--fs-body)/var(--lh-body) var(--font-serif); }`. Titres : `font-family: var(--font-sans); font-weight: var(--fw-light);`.
+2. Précharger les polices critiques : `<link rel="preload" href="assets/fonts/ibm-plex-sans-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>` (h1) et idem pour `ibm-plex-serif-latin-400-normal.woff2` (texte).
+3. `body { background: var(--paper); color: var(--ink); font: var(--fw-regular) var(--fs-body)/var(--lh-body) var(--font-serif); }`. Titres de section : `font-family: var(--font-sans); font-weight: var(--fw-light);`. h1 : `font-weight: var(--fw-bold); color: var(--accent-strong);`.
 4. N'écrire aucune couleur en dur dans `main.css` : uniquement `var(--…)`. Si une valeur manque, la demander dans le rapport plutôt que l'inventer.
 5. Construire les composants de la section 4 : en-tête de dossier, `§ 0n` par compteur CSS, tampons, notes en marge, blocs chiffres, figures avec leurs trois états, grain papier (section 6).
 6. Animations : `transform` / `opacity` seulement, durées `--dur-reveal` / `--dur-base`, courbe `--ease-out`, décalage `--reveal-distance`. Les variables passent à 0 sous `prefers-reduced-motion`, mais couper aussi les animations JS (trajectoire d'avion) dans ce cas.
 7. Trajectoire d'avion : icône Phosphor `ph-airplane-tilt` (ou `ph-airplane-takeoff`), couleur `--ink`, `z-index: var(--z-plane)`, jamais par-dessus un graphique en cours de lecture.
+8. Imagerie : appliquer `--photo-filter`, `--photo-blend`, `--photo-frame`, `--photo-frame-padding` à la photo, `--plan-opacity` et `--plan-filter` au plan 3 vues (voir « Imagerie d'archive », section 4). Crédits obligatoires.
+9. Allègement : un tampon par écran, un libellé en capitales par bloc, mise en page de la pièce 03 différente de la 01.
 
 ### Pour l'agent graphiques (`js/charts/*.js`, `js/main.js`)
 1. `import { getTheme } from '../theme.js';` puis `const t = getTheme();` au moment de dessiner (après chargement du CSS).
@@ -469,6 +507,7 @@ Les ombres sont **teintées encre** (`rgb(29 27 24 / …)`), jamais noires pures
 5. Annotation du 11 septembre 2001 : `{ ...t.annotation, x: 2001, y: …, text: '11 septembre 2001' }`.
 6. Barre de couleur de la carte : graduations Mono via `colorbar.tickfont: t.axis.tickfont`, épaisseur 10, sans bordure (`outlinewidth: 0`).
 7. Nombres dans les info-bulles : `hovertemplate` avec `%{y:,}` (les séparateurs fr viennent de `layoutBase.separators`), terminer par `<extra></extra>`.
+8. Durées : `t.durations.count` (compteurs, 1400 ms), `t.durations.chart` (construction d'un graphique, 2000 ms), `t.durations.reveal` (900 ms), en millisecondes. Elles valent 0 sous `prefers-reduced-motion` : dans ce cas, dessiner directement l'état final sans `Plotly.animate`.
 
 ### Pour l'agent données-récit (`docs/recit.md`)
 1. Ton : rapport d'enquête, phrases courtes, factuelles, respectueuses des victimes. Pas d'adjectif dramatique, pas de point d'exclamation.
