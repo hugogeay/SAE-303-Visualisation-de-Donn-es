@@ -1,311 +1,37 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Un siècle d’accidents aériens · Dossier SAE-303</title>
-    <meta name="description" content="Dossier de visualisation de données : 5 268 accidents aériens recensés de 1908 à 2009, lus par pays, par année et par nombre de victimes." />
-    <meta name="theme-color" content="#f3efe6" />
-    <meta name="color-scheme" content="light" />
-    <meta property="og:type" content="article" />
-    <meta property="og:locale" content="fr_FR" />
-    <meta property="og:title" content="Un siècle d’accidents aériens · Dossier SAE-303" />
-    <meta property="og:description" content="Où les avions tombent, quand les accidents culminent et combien de personnes y perdent la vie, de 1908 à 2009." />
-    <meta property="og:image" content="assets/img/boeing-367-80-en-vol.jpg" />
-    <meta property="og:image:width" content="1140" />
-    <meta property="og:image:height" content="760" />
-    <meta property="og:image:alt" content="Photographie d’archive : le Boeing 367-80, prototype du 707, en vol au-dessus de montagnes boisées." />
-    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SAE 303 - Visualisation de Données</title>
+    <link rel="stylesheet" href="css/base.css" />
 
-    <!-- Plotly vient d'un CDN : on ouvre la connexion au plus tôt -->
-    <link rel="preconnect" href="https://cdn.plot.ly" crossorigin />
-    <!-- Polices critiques : titre de couverture (Sans 700) et texte courant (Serif 400) -->
-    <link rel="preload" href="assets/fonts/ibm-plex-sans-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="assets/fonts/ibm-plex-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- Library -->
+    <script src="node_modules/papaparse/papaparse.js" defer></script>
+    <script
+      src="https://cdn.plot.ly/plotly-4.1.1.min.js"
+      charset="utf-8"
+      defer
+    ></script>
+    <!-- Script -->
+    <script src="js/script.js" defer></script>
 
-    <link rel="stylesheet" href="css/tokens.css" />
-    <link rel="stylesheet" href="assets/vendor/phosphor/phosphor.css" />
-    <link rel="stylesheet" href="css/main.css" />
-
-    <!-- Sans JavaScript, les zones de graphique resteraient vides : on les masque -->
-    <noscript>
-      <style>
-        .fig__plot { display: none; }
-      </style>
-    </noscript>
-
-    <!-- Bibliothèques (scripts classiques, différés) -->
-    <script src="assets/vendor/papaparse/papaparse.min.js" defer></script>
-    <script src="https://cdn.plot.ly/plotly-4.1.1.min.js" charset="utf-8" defer></script>
-    <!-- Graphiques et compteurs -->
-    <script type="module" src="js/main.js"></script>
-    <!-- Mouvement : révélations, signal des figures, trajectoire d'avion -->
-    <script type="module" src="js/motion.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&display=swap"
+      rel="stylesheet"
+    />
   </head>
   <body>
-    <a class="skip" href="#contenu">Aller au contenu</a>
-
-    <!-- Trajectoire d'avion : décor qui suit la lecture (voir js/motion.js et css/main.css §11).
-         Bureau : route verticale dans la marge droite. Mobile et tablette : barre de vol en haut. -->
-    <div class="flight" aria-hidden="true">
-      <div class="flight__track">
-        <div class="flight__runner"><i class="ph ph-airplane-tilt flight__plane"></i></div>
-        <ol class="flight__marks">
-          <li class="flight__mark" data-target="ou"></li>
-          <li class="flight__mark" data-target="quand"></li>
-          <li class="flight__mark" data-target="qui"></li>
-          <li class="flight__mark" data-target="methode"></li>
-        </ol>
+    <h1>SAE 303 - Visualisation de Données</h1>
+    <main>
+      <div class="container">
+        <div class="case" id="div1"></div>
+        <div class="case" id="div2"></div>
+        <div class="case" id="div3"></div>
+        <div class="case" id="div4">div4</div>
       </div>
-    </div>
-
-    <header class="dossier wrap">
-      <div class="dossier__bar" data-reveal>
-        <p class="dossier__ref">
-          <i class="ph ph-file-text" aria-hidden="true"></i>
-          <span translate="no">DOSSIER SAE-303</span> / 1908-2009
-        </p>
-        <dl class="dossier__meta">
-          <div>
-            <dt>Période</dt>
-            <dd>17 sept. 1908 au 8 juin 2009</dd>
-          </div>
-          <div>
-            <dt>Objet</dt>
-            <dd>accidents aériens recensés dans le monde</dd>
-          </div>
-          <div class="dossier__pieces">
-            <dt>Pièces</dt>
-            <dd>3</dd>
-          </div>
-        </dl>
-      </div>
-      <p class="stamp dossier__stamp" data-reveal="stamp">RAPPORT FINAL</p>
-    </header>
-
-    <main id="contenu" tabindex="-1">
-      <noscript>
-        <p class="noscript">
-          <i class="ph ph-info" aria-hidden="true"></i>
-          JavaScript trace les trois figures de ce dossier ; il est désactivé. Le texte et les chiffres restent lisibles.
-        </p>
-      </noscript>
-
-      <!-- Hero : titre, photo d'archive (pièce A), sous-titre, compteurs -->
-      <section class="hero wrap" aria-labelledby="titre">
-        <h1 id="titre" class="hero__title" data-reveal>Un siècle d’accidents aériens</h1>
-
-        <figure class="hero__photo" data-reveal>
-          <i class="ph ph-paperclip hero__clip" aria-hidden="true"></i>
-          <div class="hero__frame">
-            <img
-              src="assets/img/boeing-367-80-en-vol.jpg"
-              width="1140"
-              height="760"
-              alt="Photographie d’archive : le Boeing 367-80, prototype du 707, en vol au-dessus de montagnes boisées."
-              fetchpriority="high"
-              decoding="async"
-            />
-          </div>
-          <figcaption>PIÈCE A / <span translate="no">Boeing 367-80</span>, prototype du 707</figcaption>
-        </figure>
-
-        <p class="hero__lead" data-reveal>Où les avions tombent, quand les accidents culminent et combien de personnes y perdent la vie, de 1908 à 2009.</p>
-
-        <ul class="stats" role="list">
-          <li class="stat" data-reveal>
-            <span class="stat__value" data-count="crashs">5 268</span>
-            <span class="stat__label">accidents recensés</span>
-          </li>
-          <li class="stat stat--accent" data-reveal>
-            <span class="stat__value" data-count="morts">111 169</span>
-            <span class="stat__label">morts, à bord et au sol</span>
-          </li>
-          <li class="stat" data-reveal>
-            <span class="stat__value" data-count="pays">191</span>
-            <span class="stat__label">pays et territoires touchés</span>
-          </li>
-          <li class="stat" data-reveal>
-            <span class="stat__value" data-count="picCrashs">104</span>
-            <span class="stat__label">accidents en <span data-count="picAnnee">1972</span>, année record</span>
-          </li>
-        </ul>
-      </section>
-
-      <!-- 01 : Où -->
-      <section class="piece piece--ou" id="ou" aria-labelledby="ou-titre">
-        <div class="wrap piece__grid">
-          <div class="piece__head">
-            <div class="piece__bar" data-reveal>
-              <p class="piece__num"><span aria-hidden="true">§ </span>01</p>
-              <p class="stamp piece__stamp">PIÈCE 01 / OÙ</p>
-            </div>
-            <h2 id="ou-titre" class="piece__title" data-reveal>Les États-Unis concentrent plus d’un accident sur quatre</h2>
-            <p class="piece__lead" data-reveal>Sur <span class="num">5 268</span> accidents, <span class="num">5 157</span> peuvent être rattachés à un pays ou à un territoire. Ils se répartissent entre <span class="num">191</span> pays et territoires, de façon très inégale.</p>
-          </div>
-
-          <div class="piece__text">
-            <p data-reveal>Les États-Unis comptent <span class="num">1 420</span> accidents, soit <span class="num">27 %</span> du total.<sup class="call" aria-hidden="true">1</sup> Suivent la Russie (<span class="num">243</span>, ex-URSS incluse), le Brésil (<span class="num">191</span>), le Canada (<span class="num">166</span>) et la Colombie (<span class="num">150</span>). Seuls huit pays franchissent le seuil de <span class="num">100</span> accidents.</p>
-            <p data-reveal>Ce classement mesure autant l’intensité du trafic que la qualité de l’archivage. Un pays qui fait voler beaucoup d’avions, civils comme militaires, et qui publie ses enquêtes, remplit mécaniquement le registre. Un faible total ne signifie donc pas un ciel plus sûr.</p>
-            <p data-reveal>À l’autre bout de l’échelle, <span class="num">27</span> pays n’enregistrent qu’un seul accident. L’échelle de couleur logarithmique permet de lire ces deux extrêmes sur la même carte : chaque palier de couleur correspond à un facteur <span class="num">10</span>.</p>
-          </div>
-
-          <aside class="note" aria-label="Note d’enquête, pièce 01" data-reveal>
-            <span class="note__mark" aria-hidden="true">1</span>
-            <p>Constat : <span class="num">1 420</span> accidents aux États-Unis, <span class="num">5,8</span> fois plus qu’en Russie, deuxième du classement.</p>
-          </aside>
-
-          <figure class="fig" id="fig-carte" data-chart="carte" data-reveal>
-            <h3 class="fig__title"><i class="ph ph-map-trifold" aria-hidden="true"></i> Accidents par pays, 1908-2009</h3>
-            <div class="fig__plot" id="plot-carte" role="img" data-state="loading" aria-label="Carte du monde des accidents aériens par pays, de 1908 à 2009. Les États-Unis dominent avec 1 420 accidents, loin devant la Russie (243), le Brésil (191), le Canada (166) et la Colombie (150)."></div>
-            <figcaption>Fig. 1. La carte compte les accidents par pays sur une échelle logarithmique (1, 10, 100, 1 000). Elle écarte les mers et océans (87 accidents) et les lieux inconnus (24). Dix-neuf petits territoires (63 accidents), dont Malte, Singapour et Hong Kong, sont trop petits pour apparaître sur la carte. Source : <span translate="no">planecrashinfo.com</span>, via <span translate="no">Kaggle</span>.</figcaption>
-          </figure>
-        </div>
-      </section>
-
-      <!-- 02 : Quand -->
-      <section class="piece piece--quand" id="quand" aria-labelledby="quand-titre">
-        <div class="wrap piece__grid">
-          <div class="piece__head">
-            <div class="piece__bar" data-reveal>
-              <p class="piece__num"><span aria-hidden="true">§ </span>02</p>
-              <p class="stamp piece__stamp">PIÈCE 02 / QUAND</p>
-            </div>
-            <h2 id="quand-titre" class="piece__title" data-reveal>Un pic en 1972, puis un lent reflux</h2>
-            <p class="piece__lead" data-reveal>Le nombre d’accidents suit l’essor du transport aérien jusqu’aux années <span class="num">1970</span>, puis recule. La courbe des morts l’accompagne, à une exception près.</p>
-          </div>
-
-          <div class="piece__text">
-            <p data-reveal>La moyenne passe de <span class="num">2,7</span> accidents par an dans les années <span class="num">1910</span> à <span class="num">83,7</span> dans les années <span class="num">1970</span>, décennie la plus chargée avec <span class="num">837</span> accidents. L’année <span class="num">1972</span> détient le double record de la série : <span class="num">104</span> accidents et <span class="num">2 937</span> morts à bord.<sup class="call" aria-hidden="true">2</sup></p>
-            <p data-reveal>La tendance s’inverse ensuite : <span class="num">71,7</span> accidents par an dans les années <span class="num">1980</span>, <span class="num">77,5</span> dans les années <span class="num">1990</span>, puis <span class="num">62,1</span> entre <span class="num">2000</span> et <span class="num">2008</span>. En <span class="num">2008</span>, le fichier recense <span class="num">62</span> accidents, soit <span class="num">40 %</span> de moins qu’en <span class="num">1972</span>.</p>
-            <p data-reveal>La courbe des morts présente un pic isolé en <span class="num">2001</span> : <span class="num">4 289</span> morts. Ce total inclut les <span class="num">2 875</span> personnes tuées au sol lors des attentats du <span class="num">11</span> septembre. Sans elles, l’année compterait <span class="num">1 414</span> morts, sous la moyenne de la décennie (<span class="num">1 528</span> par an).</p>
-          </div>
-
-          <aside class="note" aria-label="Note d’enquête, pièce 02" data-reveal>
-            <span class="note__mark" aria-hidden="true">2</span>
-            <p>Constat : <span class="num">104</span> accidents en <span class="num">1972</span>. Aucune autre année n’atteint ce niveau ; <span class="num">1968</span> suit avec <span class="num">96</span>.</p>
-          </aside>
-
-          <figure class="fig" id="fig-evolution" data-chart="evolution" data-reveal>
-            <h3 class="fig__title"><i class="ph ph-chart-line" aria-hidden="true"></i> Accidents et morts par an, 1908-2008</h3>
-            <div class="fig__plot" id="plot-evolution" role="img" data-state="loading" aria-label="Courbes des accidents et des morts par an, de 1908 à 2008. Les accidents augmentent jusqu’au record de 104 en 1972, puis diminuent jusqu’à 62 en 2008 ; les morts culminent en 2001 (4 289) à cause des attentats du 11 septembre."></div>
-            <figcaption>Fig. 2. La première courbe compte les accidents par an (axe de gauche), la seconde les morts à bord et au sol (axe de droite). Le tracé s’arrête en 2008, car l’année 2009 reste incomplète.</figcaption>
-          </figure>
-        </div>
-      </section>
-
-      <!-- 03 : Qui -->
-      <section class="piece piece--qui" id="qui" aria-labelledby="qui-titre">
-        <div class="wrap piece__grid">
-          <div class="piece__head">
-            <div class="piece__bar" data-reveal>
-              <p class="piece__num"><span aria-hidden="true">§ </span>03</p>
-              <p class="stamp piece__stamp">PIÈCE 03 / QUI</p>
-            </div>
-            <h2 id="qui-titre" class="piece__title" data-reveal>Les victimes se trouvent presque toutes à bord</h2>
-            <p class="piece__lead" data-reveal>Sur <span class="num">111 169</span> morts, <span class="num">105 479</span> se trouvaient à bord des appareils. Les victimes au sol, <span class="num" data-count="mortsSol">5 690</span>, représentent <span class="num">5,1 %</span> du total.</p>
-          </div>
-
-          <div class="piece__text">
-            <p data-reveal>À bord, les chances de survie restent faibles : sur <span class="num">144 551</span> personnes embarquées, <span class="num">27,1 %</span> ont survécu. Deux accidents sur trois (<span class="num">66,7 %</span>) ne laissent aucun survivant.</p>
-            <p data-reveal>Les morts au sol concernent <span class="num">218</span> accidents seulement. Hors <span class="num">2001</span>, ils ne dépassent jamais <span class="num">284</span> par an. Le cas le plus lourd avant <span class="num">2001</span> remonte au <span class="num">8</span> janvier <span class="num">1996</span> à Kinshasa : un <span translate="no">Antonov</span> tombé sur un marché au décollage fait <span class="num">225</span> morts au sol.</p>
-            <p data-reveal>Le <span class="num">11</span> septembre <span class="num">2001</span> pèse à lui seul <span class="num">2 875</span> morts au sol, soit <span class="num">50,5 %</span> de toutes les victimes au sol depuis <span class="num">1908</span>. C’est la seule année où les morts au sol (<span class="num">2 891</span>) dépassent les morts à bord (<span class="num">1 398</span>).<sup class="call" aria-hidden="true">3</sup></p>
-          </div>
-
-          <aside class="note" aria-label="Note d’enquête, pièce 03" data-reveal>
-            <span class="note__mark" aria-hidden="true">3</span>
-            <p>Constat : <span class="num">2001</span> est la seule année où les morts au sol (<span class="num">2 891</span>) dépassent les morts à bord (<span class="num">1 398</span>).</p>
-          </aside>
-
-          <figure class="fig" id="fig-morts" data-chart="morts" data-reveal>
-            <h3 class="fig__title"><i class="ph ph-chart-bar" aria-hidden="true"></i> Morts à bord et au sol par an, 1908-2008</h3>
-            <div class="fig__plot" id="plot-morts" role="img" data-state="loading" aria-label="Barres empilées des morts par an, de 1908 à 2008. Les morts à bord forment l’essentiel de chaque barre et culminent en 1972 (2 937) ; la part au sol n’est nettement visible qu’en 2001, avec 2 891 morts au sol."></div>
-            <figcaption>Fig. 3. Chaque barre empile les morts à bord et les morts au sol d’une année. Le tracé s’arrête en 2008, car l’année 2009 reste incomplète.</figcaption>
-          </figure>
-
-          <div class="encart" data-reveal>
-            <i class="ph ph-paperclip encart__clip" aria-hidden="true"></i>
-            <p class="encart__kicker">Pièce jointe</p>
-            <h3 id="encart-titre" class="encart__title">Les cinq accidents les plus meurtriers du fichier</h3>
-            <table class="encart__table" aria-labelledby="encart-titre">
-              <thead>
-                <tr>
-                  <th scope="col">Date</th>
-                  <th scope="col">Exploitant</th>
-                  <th scope="col">Pays</th>
-                  <th scope="col" class="is-num">Morts</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td data-label="Date">11 sept. 2001</td>
-                  <td data-label="Exploitant"><span translate="no">American Airlines</span>, vol 11</td>
-                  <td data-label="Pays">États-Unis</td>
-                  <td data-label="Morts" class="is-num"><strong>2 842</strong> <span class="encart__detail">(92 à bord, 2 750 au sol)</span></td>
-                </tr>
-                <tr>
-                  <td data-label="Date">27 mars 1977</td>
-                  <td data-label="Exploitant"><span translate="no">Pan Am</span> et <span translate="no">KLM</span></td>
-                  <td data-label="Pays">Espagne</td>
-                  <td data-label="Morts" class="is-num"><strong>583</strong></td>
-                </tr>
-                <tr>
-                  <td data-label="Date">12 août 1985</td>
-                  <td data-label="Exploitant"><span translate="no">Japan Air Lines</span></td>
-                  <td data-label="Pays">Japon</td>
-                  <td data-label="Morts" class="is-num"><strong>520</strong></td>
-                </tr>
-                <tr>
-                  <td data-label="Date">12 nov. 1996</td>
-                  <td data-label="Exploitant"><span translate="no">Saudi Arabian Airlines</span> et <span translate="no">Kazakhstan Airlines</span></td>
-                  <td data-label="Pays">Inde</td>
-                  <td data-label="Morts" class="is-num"><strong>349</strong></td>
-                </tr>
-                <tr>
-                  <td data-label="Date">3 mars 1974</td>
-                  <td data-label="Exploitant"><span translate="no">Turkish Airlines</span></td>
-                  <td data-label="Pays">France</td>
-                  <td data-label="Morts" class="is-num"><strong>346</strong></td>
-                </tr>
-              </tbody>
-            </table>
-            <p class="encart__note">Le fichier impute au vol 11 l’ensemble des morts au sol des tours du <span translate="no">World Trade Center</span>.</p>
-          </div>
-        </div>
-      </section>
-
-      <!-- Annexe : méthode et limites, sur fond de planche technique -->
-      <section class="annexe" id="methode" aria-labelledby="methode-titre">
-        <img class="annexe__plan" src="assets/img/boeing-707-3-vues.svg" width="768" height="1024" alt="" aria-hidden="true" loading="lazy" decoding="async" />
-        <div class="wrap annexe__grid">
-          <div class="annexe__head">
-            <p class="annexe__kicker" data-reveal>Annexe / méthode</p>
-            <h2 id="methode-titre" class="annexe__title" data-reveal>Méthode et limites</h2>
-          </div>
-          <ol class="annexe__list" role="list">
-            <li data-reveal><strong>Source.</strong> Jeu de données « <span translate="no">Airplane Crashes and Fatalities Since 1908</span> », publié par <span translate="no">Open Data by Socrata</span> et diffusé sur <span translate="no">Kaggle</span>, d’après les relevés du site <span translate="no">planecrashinfo.com</span>. Une ligne correspond à un accident : 5 268 lignes du 17 septembre 1908 au 8 juin 2009.</li>
-            <li data-reveal><strong>Pays.</strong> La colonne d’origine indiquait « ville, pays ». Le traitement garde le texte situé après la dernière virgule, puis le normalise avec une table de correspondance : États américains vers <span translate="no">United States</span>, Angleterre, Écosse et pays de Galles vers <span translate="no">United Kingdom</span>, provinces vers <span translate="no">Canada</span>, anciens noms vers noms actuels (<span translate="no">Burma</span> devient Myanmar, <span translate="no">Zaire</span> devient RD Congo).</li>
-            <li data-reveal><strong>Approximations.</strong> Certains États disparus sont rattachés à leur principal successeur : l’URSS à la Russie, la Yougoslavie à la Serbie, la Tchécoslovaquie à la République tchèque. Les chiffres de ces trois pays incluent donc des accidents survenus ailleurs sur l’ancien territoire.</li>
-            <li data-reveal><strong>Lignes hors carte.</strong> Les accidents en mer sont regroupés sous « <span translate="no">Ocean / Sea</span> » (87) et les lieux vides ou impossibles à situer sous « <span translate="no">Unknown</span> » (24). Ces 111 accidents comptent dans les totaux mais n’apparaissent pas sur la carte.</li>
-            <li data-reveal><strong>Échelle de la carte.</strong> Les couleurs suivent le logarithme du nombre d’accidents (1, 10, 100, 1 000). Sans cela, les États-Unis écraseraient toutes les autres nuances.</li>
-            <li data-reveal><strong>Morts.</strong> Le nombre de morts additionne les morts à bord (colonne <span translate="no">Fatalities</span>) et les morts au sol (colonne <span translate="no">Ground</span>). Une valeur manquante compte pour zéro (12 lignes sans nombre de morts à bord, 22 sans nombre de morts au sol).</li>
-            <li data-reveal><strong>Année 2009.</strong> Le fichier s’arrête en juin 2009. Cette année incomplète (24 accidents) figure dans les totaux mais pas dans les courbes et les barres, qui s’arrêtent en 2008.</li>
-            <li data-reveal><strong>Portée.</strong> Le registre mêle vols commerciaux, militaires (764 accidents) et privés. Il dépend de ce que les sources ont archivé : les premières décennies et certains pays sont probablement sous-représentés.</li>
-          </ol>
-        </div>
-      </section>
     </main>
-
-    <footer class="colophon">
-      <div class="wrap colophon__grid">
-        <p class="colophon__ref"><span translate="no">DOSSIER SAE-303</span> / 1908-2009</p>
-        <div class="colophon__text">
-          <p>Projet <span translate="no">SAE 303</span>, visualisation de données. Graphiques : <span translate="no">Plotly</span>. Lecture du CSV : <span translate="no">PapaParse</span>. Polices : <span translate="no">IBM Plex Sans, Serif et Mono</span>. Icônes : <span translate="no">Phosphor</span>.</p>
-          <p>Données : « <span translate="no">Airplane Crashes and Fatalities Since 1908</span> », <span translate="no">Open Data by Socrata</span>, via <a href="https://www.kaggle.com/datasets/saurograndi/airplane-crashes-since-1908" translate="no">Kaggle</a>, d’après <a href="https://www.planecrashinfo.com/" translate="no">planecrashinfo.com</a>.</p>
-          <p class="colophon__credits">Photo « <span translate="no">Boeing 367-80</span>, prototype du 707, en vol » : <span translate="no">Joe Parke / Boeing</span>, licence <a href="https://creativecommons.org/licenses/by/2.0/deed.fr" translate="no">CC BY 2.0</a> (domaine public aux États-Unis), via <span translate="no">Wikimedia Commons</span>.<br />Plan trois vues du <span translate="no">Boeing 707</span> : <span translate="no">Wikimedia Commons</span>, domaine public.</p>
-        </div>
-        <p class="stamp colophon__stamp">FIN DU DOSSIER</p>
-      </div>
-    </footer>
   </body>
 </html>
