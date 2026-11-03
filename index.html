@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="fr">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>SAE 303 - Visualisation de Données</title>
+    <title>SAE 303 - Accidents aériens, 1908-2009</title>
     <link rel="stylesheet" href="css/base.css" />
 
     <!-- Library -->
@@ -13,25 +13,66 @@
       charset="utf-8"
       defer
     ></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"
+      defer
+    ></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"
+      defer
+    ></script>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+        }
+      }
+    </script>
     <!-- Script -->
-    <script src="js/script.js" defer></script>
-
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&display=swap"
-      rel="stylesheet"
-    />
+    <script type="module" src="js/tiroir.js"></script>
   </head>
   <body>
-    <h1>SAE 303 - Visualisation de Données</h1>
+    <a class="passer" href="#dossiers">Passer l'animation et aller aux dossiers</a>
+
     <main>
-      <div class="container">
-        <div class="case" id="div1"></div>
-        <div class="case" id="div2"></div>
-        <div class="case" id="div3"></div>
-        <div class="case" id="div4">div4</div>
-      </div>
+      <section id="scene" aria-label="Tiroir d'archives">
+        <div class="scene__cadre">
+          <canvas id="canvas" aria-hidden="true"></canvas>
+          <p id="chargement" class="scene__message" role="status">
+            Ouverture des archives…
+          </p>
+          <p id="consigne" class="scene__consigne">
+            Faites défiler pour tirer le tiroir
+          </p>
+          <nav id="dossiers" aria-label="Dossiers du tiroir">
+            <h1>Accidents aériens, 1908-2009</h1>
+            <ul id="liste"></ul>
+          </nav>
+          <p class="scene__note">Photos : illustrations générées par IA</p>
+        </div>
+      </section>
     </main>
+
+    <div
+      id="dossier"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="dossier-titre"
+      hidden
+    >
+      <button id="fermer" type="button">Refermer le dossier</button>
+      <div class="dossier__colonne">
+        <p id="dossier-ref" class="dossier__ref"></p>
+        <h2 id="dossier-titre"></h2>
+        <p id="dossier-texte"></p>
+        <figure class="dossier__photo">
+          <img id="dossier-photo" src="" alt="" />
+          <img class="dossier__trombone" src="media/web/trombone.webp" alt="" />
+          <figcaption>Illustration générée par IA, pas une photo d'archives</figcaption>
+        </figure>
+      </div>
+      <div id="dossier-graphique" class="graphique"></div>
+    </div>
   </body>
 </html>

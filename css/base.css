@@ -1,71 +1,280 @@
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-weight: 400;
+  font-display: swap;
+  src: url("../assets/fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-weight: 500;
+  font-display: swap;
+  src: url("../assets/fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2");
+}
+
+:root {
+  --papier: #efe9dd;
+  --encre: #1d1b18;
+  --encre-douce: #4f4a42;
+  --rouge: #a3262a;
+}
 * {
   margin: 0;
   padding: 0;
-  font-family: "Google Sans", sans-serif;
-}
-html {
-  height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  box-sizing: border-box;
 }
 body {
-  background-image: url(../media/img/ce767309-aec6-4eb7-9fba-709c6e9c7b3b.png);
-  background-size: cover;
-  background-repeat: no-repeat;
-  background-position: center;
+  background: var(--papier);
+  color: var(--encre);
+  font-family: "IBM Plex Mono", monospace;
 }
-h1 {
+
+.passer {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 30;
+  padding: 8px 12px;
+  background: var(--encre);
+  color: var(--papier);
+  font: 500 13px "IBM Plex Mono", monospace;
+  transform: translateY(-200%);
+}
+.passer:focus {
+  transform: none;
+}
+
+/* ---- Scène du tiroir : le cadre reste collé pendant qu'on fait défiler la section ---- */
+#scene {
+  height: 340vh;
+}
+.scene__cadre {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+}
+#canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.scene__message,
+.scene__consigne,
+.scene__note {
+  position: absolute;
+  font-family: "IBM Plex Mono", monospace;
+  color: var(--encre-douce);
+}
+.scene__message {
+  inset: 50% 0 auto;
   text-align: center;
-  margin-top: 1.5em;
-  margin-bottom: 0.5em; /* espace entre le titre et la grille */
 }
-main {
+.scene__consigne {
+  left: 0;
+  right: 0;
+  bottom: 20px;
+  width: fit-content;
+  margin: 0 auto;
+  padding: 4px 10px;
+  background: var(--papier);
+  text-align: center;
+  font-size: 14px;
+  pointer-events: none;
+}
+.scene__note {
+  right: 16px;
+  bottom: 10px;
+  font-size: 11px;
+}
+/* la feuille volante doit pouvoir passer devant tout */
+.scene__consigne,
+.scene__note {
+  transition: opacity 0.2s;
+}
+.dossier-actif .scene__consigne,
+.dossier-actif .scene__note {
+  opacity: 0;
+}
+
+/* La liste reste invisible : elle sert au clavier et aux lecteurs d'écran.
+   Elle devient visible sans survol possible (tactile) ou sans WebGL. */
+#dossiers h1 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+#liste {
+  list-style: none;
+}
+#liste button {
+  position: absolute;
+  left: 16px;
+  top: 16px;
+  padding: 8px 12px;
+  border: 1px solid var(--encre);
+  background: var(--papier);
+  color: var(--encre);
+  font: 500 13px "IBM Plex Mono", monospace;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+}
+#liste button:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+@media (hover: none) {
+  #liste {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 56px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: center;
+  }
+  #liste button {
+    position: static;
+    opacity: 1;
+    pointer-events: auto;
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+  body:not(.tiroir-ouvert) #liste {
+    visibility: hidden;
+  }
+}
+.sans-3d #scene {
+  height: auto;
+}
+.sans-3d .scene__cadre {
+  position: static;
+  height: auto;
+  padding: 40px 20px;
+}
+.sans-3d #canvas,
+.sans-3d .scene__consigne,
+.sans-3d .scene__note {
+  display: none;
+}
+.sans-3d #dossiers h1 {
+  position: static;
+  width: auto;
+  height: auto;
+  clip-path: none;
+  margin-bottom: 24px;
+}
+.sans-3d #liste {
   display: flex;
-  justify-content: center;
-  height: 80vh;
-  width: 100vw;
+  flex-wrap: wrap;
+  gap: 8px;
 }
-.container {
+.sans-3d #liste button {
+  position: static;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* ---- Dossier ouvert : une feuille plein écran, le graphique prend la place libre ---- */
+#dossier {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr 1fr;
-  grid-template-rows: 1fr 1fr 1fr;
-  grid-template-areas:
-    "one one two two"
-    "one one three three"
-    "four . . .";
-  grid-gap: 5px;
-  width: 80%;
+  grid-template-columns: minmax(280px, 340px) minmax(0, 1fr);
+  gap: 32px;
+  padding: 72px 40px 32px;
+  overflow: auto;
+  background: #f2e8d2 url("../media/web/papier.webp") center / cover;
 }
-.plot-container {
-  border-radius: 15px;
+#dossier[hidden] {
+  display: none;
 }
-#dataInput {
-  grid-area: input;
-  width: 10%;
-  align-self: flex-end;
+#fermer {
+  position: absolute;
+  top: 24px;
+  left: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--encre);
+  background: transparent;
+  color: var(--encre);
+  font: 500 13px "IBM Plex Mono", monospace;
+  cursor: pointer;
 }
-.case {
-  border-radius: 15px;
-  border: 3px solid rgba(255, 255, 255, 0.19);
-  background-color: rgba(51, 110, 79, 0.1);
-  backdrop-filter: blur(10px);
-  box-shadow: 0px 5px 5px rgba(0, 0, 0, 0.5);
-  overflow: hidden; /* coupe les graphiques Plotly aux coins arrondis */
+#fermer:hover {
+  background: var(--encre);
+  color: var(--papier);
 }
-#div1 {
-  grid-area: one;
-  /* background-color: blue; */
+.dossier__ref {
+  display: inline-block;
+  margin-bottom: 16px;
+  padding: 4px 10px;
+  border: 2px solid var(--rouge);
+  color: var(--rouge);
+  font: 500 14px "IBM Plex Mono", monospace;
+  transform: rotate(-2deg);
+  /* le grain troue l'encre, comme un tampon usé */
+  -webkit-mask: linear-gradient(#000 0 0), url("../media/web/grain.webp") center / 260px;
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0), url("../media/web/grain.webp") center / 260px;
+  mask-composite: exclude;
 }
-#div2 {
-  grid-area: two;
-  /* background-color: green; */
+#dossier h2 {
+  font: 500 clamp(21px, 2vw, 27px) / 1.25 "IBM Plex Mono", monospace;
+  margin-bottom: 16px;
 }
-#div3 {
-  grid-area: three;
-  /* background-color: yellow; */
+#dossier-texte {
+  font: 400 14px / 1.65 "IBM Plex Mono", monospace;
+  color: var(--encre-douce);
+  margin-bottom: 28px;
 }
-#div4 {
-  grid-area: four;
-  /* background-color: purple; */
+.dossier__photo {
+  position: relative;
+  transform: rotate(-1.5deg);
+}
+#dossier-photo {
+  display: block;
+  width: 100%;
+  border: 8px solid #f7f2e6;
+  box-shadow: 0 2px 10px rgba(29, 27, 24, 0.3);
+}
+.dossier__trombone {
+  position: absolute;
+  top: -22px;
+  left: 18px;
+  width: 44px;
+}
+.dossier__photo figcaption {
+  margin-top: 8px;
+  font: 400 11px "IBM Plex Mono", monospace;
+  color: var(--encre-douce);
+}
+/* Plotly prend la taille de ce bloc */
+.graphique {
+  width: 100%;
+  min-width: 0;
+  min-height: 450px;
+  height: 100%;
+}
+@media (max-width: 860px) {
+  #dossier {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 64px 16px 24px;
+  }
+  #fermer {
+    top: 16px;
+    left: 16px;
+  }
+  .dossier__photo {
+    max-width: 280px;
+  }
+  .graphique {
+    height: 70vh;
+  }
 }
