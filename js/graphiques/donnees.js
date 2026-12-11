@@ -32,6 +32,7 @@ export function parAnnee(donnees) {
   donnees.forEach((ligne) => {
     const annee = Number(String(ligne.Date).slice(-4));
     parAn[annee] = (parAn[annee] || 0) + 1;
+
     const aBord = Number(ligne.Fatalities) || 0;
     const auSol = Number(ligne.Ground) || 0;
     mortsABordParAn[annee] = (mortsABordParAn[annee] || 0) + aBord;

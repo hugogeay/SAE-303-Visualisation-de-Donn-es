@@ -9,10 +9,21 @@ import operateurs from "./operateurs.js";
 import vols from "./vols.js";
 
 // les graphiques suivent la taille de leur bloc quand la fenêtre change
-const config = { responsive: true };
+const config = {
+  responsive: true,
+  displayModeBar: false,
+};
 
 // Un nouveau graphique s'ajoute ici, sous le nom que les pages utiliseront
-const GRAPHIQUES = { avions, carte, causes, evolution, morts, operateurs, vols };
+const GRAPHIQUES = {
+  avions,
+  carte,
+  causes,
+  evolution,
+  morts,
+  operateurs,
+  vols,
+};
 
 // Calcule le graphique et son texte d'analyse, sans rien afficher
 export async function preparerGraphique(nom) {

@@ -1,0 +1,11 @@
+# Graphe de code généré par graphify (se régénère avec `graphify update .`)
+graphify-out/
+
+# Explications générées par Claude (schémas, artifacts)
+explications/
+
+# Réglages locaux de Claude Code
+.claude/
+
+# Vidéo trop lourde pour le dépôt
+vasari-vhs-hero.mp4
